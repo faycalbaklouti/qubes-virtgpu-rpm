@@ -3,7 +3,8 @@
 Signed custom DNF/RPM repository for testing Qubes OS R4.3 virtio-GPU native-context updates in dom0 (Fedora 41) and guest templates (Fedora 44). It is mirrored on both GitHub and Radicle with the exact same signed RPMs and signed `repodata/` metadata.
 
 - GitHub: `https://github.com/faycalbaklouti/qubes-virtgpu-rpm`
-- Radicle: `rad:z2oKbtLCdwgWpZMHynqjsjGujsjj9` (`https://iris.radicle.network/raw/z2oKbtLCdwgWpZMHynqjsjGujsjj9/head/...`, `https://seed.cielago.xyz/raw/z2oKbtLCdwgWpZMHynqjsjGujsjj9/head/...`, `https://seed.pipapo.org/raw/z2oKbtLCdwgWpZMHynqjsjGujsjj9/head/...`)
+- Radicle: `rad:z2oKbtLCdwgWpZMHynqjsjGujsjj9`
+- Verified Radicle HTTP seeds: `iris.radicle.network`, `seed.cielago.xyz`, `radicle.jarg.io`, `radicle.jobby.work`
 - Main lab repository and test evidence: `https://github.com/faycalbaklouti/graphics-virtualization`
 
 ## Signing keys (`RPM-GPG-KEY-virtgpu-lab`)
@@ -31,11 +32,17 @@ On a Qubes OS R4.3.2 system installed from the testing ISO (`qubes-virtgpu-lab-r
 sudo qubes-dom0-update --disablerepo='*' --enablerepo=virtgpu-lab
 ```
 
-To pull directly from a Radicle HTTP seed instead of GitHub:
+To pull directly from a Radicle HTTP seed instead of GitHub (`repodata/` and all 48 RPMs up to `radicle-httpd`'s ~10 MiB raw-file cap):
 
 ```sh
 sudo qubes-dom0-update --disablerepo='*' --enablerepo=virtgpu-lab \
   --setopt=virtgpu-lab.baseurl=https://iris.radicle.network/raw/z2oKbtLCdwgWpZMHynqjsjGujsjj9/head/r4.3/dom0-fc41/
+```
+
+Public `radicle-httpd` seeds return HTTP 413 on `/raw/` files larger than ~10 MiB (11 packages here, including `kernel-latest`, `qubes-virtgpu-vm-kernel`, `xen-hypervisor`, and `mesa-vulkan-drivers`). With the default multi-`baseurl` config, `dnf5` serves every package from GitHub and fails over to Radicle for metadata and packages under ~10 MiB. For a completely GitHub-free update covering all 59 RPMs (including the 140.4 MiB `qubes-virtgpu-vm-kernel`), clone directly from Radicle inside your UpdateVM or template and point `baseurl=` at the local clone:
+
+```sh
+git clone --depth=1 https://iris.radicle.network/z2oKbtLCdwgWpZMHynqjsjGujsjj9.git /var/tmp/qubes-virtgpu-rpm
 ```
 
 For test machines only. None of these packages is reviewed or shipped by the Qubes OS project.
