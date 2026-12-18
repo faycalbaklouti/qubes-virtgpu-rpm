@@ -1,1 +1,2 @@
 r4.3/dom0-fc41/packages/qubes-virtgpu-vm-kernel-*.rpm filter=lfs diff=lfs merge=lfs -text
+r4.3/dom0-fc41/packages/qubes-virtgpu-vm-kernel-7.4.0~rc4^next20261127-5.virtgpulab1.fc41.x86_64.rpm filter=lfs diff=lfs merge=lfs -text
